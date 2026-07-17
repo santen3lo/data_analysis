@@ -1,0 +1,57 @@
+CREATE TABLE IF NOT EXISTS Manufacturers (
+    manufacturer_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    country VARCHAR(50)
+);
+
+CREATE TABLE IF NOT EXISTS Boat_Types (
+    boat_type_id SERIAL PRIMARY KEY,
+    type_name VARCHAR(50) NOT NULL UNIQUE,
+    description TEXT
+);
+
+CREATE TABLE IF NOT EXISTS Materials (
+    material_id SERIAL PRIMARY KEY,
+    material_name VARCHAR(50) NOT NULL UNIQUE,
+    description TEXT
+);
+
+CREATE TABLE IF NOT EXISTS Locations (
+    location_id SERIAL PRIMARY KEY,
+    country VARCHAR(50),
+    city VARCHAR(100),
+    region VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS Conditions (
+    condition_id SERIAL PRIMARY KEY,
+    condition_name VARCHAR(20) NOT NULL UNIQUE,
+    description TEXT
+);
+
+CREATE TABLE IF NOT EXISTS Engine_Types (
+    engine_type_id SERIAL PRIMARY KEY,
+    engine_name VARCHAR(30) NOT NULL UNIQUE,
+    fuel_type VARCHAR(30)
+);
+
+CREATE TABLE IF NOT EXISTS Boats (
+    boat_id SERIAL PRIMARY KEY,
+    manufacturer_id INTEGER NOT NULL,
+    boat_type_id INTEGER NOT NULL,
+    material_id INTEGER NOT NULL,
+    location_id INTEGER NOT NULL,
+    condition_id INTEGER NOT NULL,
+    engine_type_id INTEGER NOT NULL,
+    year_built INTEGER NOT NULL,
+    length DECIMAL(5,2) NOT NULL,
+    width DECIMAL(5,2) NOT NULL,
+    views_last_7_days INTEGER DEFAULT 0 NOT NULL,
+    price_eur DECIMAL(12,3) NOT NULL,
+    FOREIGN KEY (manufacturer_id) REFERENCES Manufacturers(manufacturer_id) ON DELETE SET NULL,
+    FOREIGN KEY (boat_type_id) REFERENCES Boat_Types(boat_type_id) ON DELETE SET NULL,
+    FOREIGN KEY (material_id) REFERENCES Materials(material_id) ON DELETE SET NULL,
+    FOREIGN KEY (location_id) REFERENCES Locations(location_id) ON DELETE SET NULL,
+    FOREIGN KEY (condition_id) REFERENCES Conditions(condition_id) ON DELETE SET NULL,
+    FOREIGN KEY (engine_type_id) REFERENCES Engine_Types(engine_type_id) ON DELETE SET NULL
+);

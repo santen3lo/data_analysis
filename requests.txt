@@ -1,0 +1,58 @@
+-- 1. Найти все лодки указанного производителя
+SELECT b.boat_id, b.length, b.width, b.price_eur, b.year_built, bt.type_name 
+FROM Boats b 
+JOIN Manufacturers m ON b.manufacturer_id = m.manufacturer_id 
+JOIN Boat_Types bt ON b.boat_type_id = bt.boat_type_id 
+WHERE m.name = 'Linder power boats' 
+ORDER BY b.price_eur DESC;
+
+-- 2. Найти все лодки в заданном ценовом диапазоне
+SELECT boat_id, length, width, price_eur, year_built 
+FROM Boats 
+WHERE price_eur BETWEEN 20000 AND 20500  
+ORDER BY price_eur;
+
+-- 3. Получить статистику по типам лодок (количество, средняя цена, мин, макс)
+SELECT bt.type_name, COUNT(*) AS boat_count, 
+       ROUND(AVG(b.price_eur), 2) AS avg_price,
+       MIN(b.price_eur) AS min_price, 
+       MAX(b.price_eur) AS max_price
+FROM Boats b 
+JOIN Boat_Types bt ON b.boat_type_id = bt.boat_type_id 
+GROUP BY bt.type_name 
+ORDER BY boat_count DESC;
+
+-- 4. Найти топ-10 самых просматриваемых лодок за последние 7 дней
+SELECT b.boat_id, b.price_eur, b.views_last_7_days, m.name AS manufacturer, bt.type_name 
+FROM Boats b 
+JOIN Manufacturers m ON b.manufacturer_id = m.manufacturer_id 
+JOIN Boat_Types bt ON b.boat_type_id = bt.boat_type_id 
+ORDER BY b.views_last_7_days DESC 
+LIMIT 10;
+
+-- 5. Получить статистику по странам (количество лодок и средняя цена)
+SELECT l.country, COUNT(*) AS boat_count, ROUND(AVG(b.price_eur), 2) AS avg_price
+FROM Boats b 
+JOIN Locations l ON b.location_id = l.location_id 
+WHERE l.country IS NOT NULL 
+GROUP BY l.country 
+ORDER BY boat_count DESC 
+LIMIT 10;
+
+-- 6. Найти все лодки новее 2020 года с указанием производителя и типа
+SELECT b.boat_id, b.year_built, b.price_eur, m.name AS manufacturer, bt.type_name 
+FROM Boats b 
+JOIN Manufacturers m ON b.manufacturer_id = m.manufacturer_id 
+JOIN Boat_Types bt ON b.boat_type_id = bt.boat_type_id 
+WHERE b.year_built >= 2020 
+ORDER BY b.year_built DESC;
+
+-- 7. Найти производителей, у которых больше всего типов лодок
+SELECT m.name AS manufacturer, COUNT(DISTINCT b.boat_type_id) AS boat_types_count, 
+       COUNT(*) AS total_boats, ROUND(AVG(b.price_eur), 2) AS avg_price
+FROM Boats b 
+JOIN Manufacturers m ON b.manufacturer_id = m.manufacturer_id 
+GROUP BY m.name 
+HAVING COUNT(DISTINCT b.boat_type_id) >= 2 
+ORDER BY boat_types_count DESC 
+LIMIT 10;
